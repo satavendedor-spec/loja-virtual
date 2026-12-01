@@ -282,31 +282,46 @@
       font-weight: 600;
       color: #065f46;
     }
+
+    .erro-msg {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #b91c1c;
+    }
   </style>
 </head>
 <body>
   <header class="topo">
     <h1 id="titulo-app">Loja Virtual</h1>
     <div class="abas" id="barra-abas">
-      <button id="aba-conta" class="ativa" onclick="irPara('conta')">Conta / Login</button>
+      <button id="aba-conta" class="ativa" onclick="irPara('conta')">Liberar Acesso</button>
       <button id="aba-admin" onclick="irPara('admin')">Admin da Loja</button>
       <button id="aba-vitrine" onclick="irPara('vitrine')">Vitrine do Cliente</button>
     </div>
   </header>
 
   <main class="container">
-    <!-- TELA 1: CADASTRO E LOGIN DO LOJISTA -->
+    <!-- TELA 1: LIBERAÇÃO OBRIGATÓRIA AO ABRIR + CADASTRO / LOGIN -->
     <section id="tela-conta">
       <div class="card-box">
-        <h2>Cadastro / Acesso da Loja</h2>
+        <h2>Liberação do Aplicativo</h2>
+        <p style="font-size:0.9rem;color:#4b5563;margin-bottom:14px;">
+          Digite a <strong>senha de liberação</strong> para desbloquear o aplicativo e gerenciar sua loja.
+        </p>
+
         <div class="grade-form">
+          <div style="grid-column: 1 / -1;">
+            <label for="senha-liberacao">Senha de Liberação *</label>
+            <input type="password" id="senha-liberacao" placeholder="Digite a senha para liberar o app" />
+          </div>
           <div>
-            <label for="conta-usuario">Usuário ou E-mail</label>
+            <label for="conta-usuario">Usuário ou E-mail da Loja</label>
             <input type="text" id="conta-usuario" placeholder="Ex.: lojista@exemplo.com" />
           </div>
           <div>
-            <label for="conta-senha">Senha / Chave de Acesso</label>
-            <input type="password" id="conta-senha" placeholder="Digite sua senha" />
+            <label for="conta-senha">Senha Pessoal da Loja</label>
+            <input type="password" id="conta-senha" placeholder="Senha da conta do lojista" />
           </div>
           <div>
             <label for="conta-nome-loja">Nome da Loja</label>
@@ -317,11 +332,14 @@
             <input type="text" id="conta-slug" placeholder="Ex.: loja-do-joao" />
           </div>
         </div>
+
         <div class="acoes">
-          <button class="btn btn-primario" onclick="salvarContaEEntrar()">Criar / Salvar Loja e Abrir Admin</button>
-          <button class="btn btn-claro" onclick="entrarLojaSalva()">Entrar na Loja Salva</button>
+          <button class="btn btn-primario" onclick="salvarContaEEntrar()">Liberar e Salvar Loja</button>
+          <button class="btn btn-claro" onclick="entrarLojaSalva()">Liberar e Entrar na Loja Salva</button>
         </div>
+
         <div class="status-msg" id="msg-conta"></div>
+        <div class="erro-msg" id="erro-conta"></div>
       </div>
     </section>
 
@@ -368,6 +386,7 @@
         <div class="acoes">
           <button class="btn btn-primario" onclick="salvarAdmin()">Salvar Alterações e Gerar Link</button>
           <button class="btn btn-escuro" onclick="copiarLinkLoja()">Copiar Link da Loja</button>
+          <button class="btn btn-claro" onclick="bloquearSessaoAdmin()">Bloquear Novamente</button>
           <button class="btn btn-claro" onclick="irPara('vitrine')">Ver Vitrine</button>
         </div>
 
@@ -442,9 +461,9 @@
   </main>
 
   <script>
-    // Troque SEU-USUARIO pelo seu usuário do GitHub
-    const URL_BASE_GITHUB_PAGES = "https://SEU-USUARIO.github.io/loja-virtual/";
-    const STORAGE_KEY = "loja_virtual_app_v1";
+    const SENHA_MESTRA_LIBERACAO = "satajason";
+    const URL_BASE_GITHUB_PAGES = "https://satavendedor-spec.github.io/loja-virtual/";
+    const STORAGE_KEY = "loja_virtual_app_v3";
 
     const padrao = {
       usuario: "",
@@ -461,6 +480,7 @@
 
     let loja = carregarDados();
     let carrinho = [];
+    let sessaoLiberada = false;
 
     function carregarDados() {
       try {
@@ -473,6 +493,22 @@
 
     function salvarDados() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(loja));
+    }
+
+    function limparMensagensConta() {
+      document.getElementById("msg-conta").textContent = "";
+      document.getElementById("erro-conta").textContent = "";
+    }
+
+    function validarSenhaMestra() {
+      const digitada = document.getElementById("senha-liberacao").value.trim();
+      if (digitada !== SENHA_MESTRA_LIBERACAO) {
+        document.getElementById("erro-conta").textContent =
+          "Senha de liberação incorreta. Digite a senha correta para liberar o app.";
+        return false;
+      }
+      sessaoLiberada = true;
+      return true;
     }
 
     function slugificar(texto) {
@@ -520,7 +556,6 @@
 
     function preencherCampos() {
       document.getElementById("conta-usuario").value = loja.usuario;
-      document.getElementById("conta-senha").value = loja.senha;
       document.getElementById("conta-nome-loja").value = loja.nomeLoja;
       document.getElementById("conta-slug").value = loja.slug;
 
@@ -539,8 +574,15 @@
     }
 
     function salvarContaEEntrar() {
+      limparMensagensConta();
+      if (!validarSenhaMestra()) return;
+
       loja.usuario = document.getElementById("conta-usuario").value.trim();
-      loja.senha = document.getElementById("conta-senha").value;
+      const senhaPessoal = document.getElementById("conta-senha").value;
+      if (senhaPessoal) {
+        loja.senha = senhaPessoal;
+      }
+
       const nome = document.getElementById("conta-nome-loja").value.trim() || "Minha Loja Virtual";
       const slugDigitado = document.getElementById("conta-slug").value.trim();
       loja.nomeLoja = nome;
@@ -553,18 +595,34 @@
     }
 
     function entrarLojaSalva() {
+      limparMensagensConta();
+      if (!validarSenhaMestra()) return;
+
       const u = document.getElementById("conta-usuario").value.trim();
       const s = document.getElementById("conta-senha").value;
-      const msg = document.getElementById("msg-conta");
 
-      if (loja.usuario && (u !== loja.usuario || s !== loja.senha)) {
-        msg.textContent = "Usuário ou senha não conferem com a loja salva neste aparelho.";
+      if (loja.usuario && u && u !== loja.usuario) {
+        sessaoLiberada = false;
+        document.getElementById("erro-conta").textContent = "Usuário não confere com a loja salva neste aparelho.";
+        return;
+      }
+      if (loja.senha && s && s !== loja.senha) {
+        sessaoLiberada = false;
+        document.getElementById("erro-conta").textContent = "Senha pessoal da loja incorreta.";
         return;
       }
 
+      salvarDados();
       preencherCampos();
       aplicarVisual();
       irPara("admin");
+    }
+
+    function bloquearSessaoAdmin() {
+      sessaoLiberada = false;
+      document.getElementById("senha-liberacao").value = "";
+      document.getElementById("msg-conta").textContent = "App bloqueado. Digite a senha para liberar novamente.";
+      irPara("conta");
     }
 
     function salvarAdmin() {
@@ -759,6 +817,13 @@
     }
 
     function irPara(tela) {
+      if ((tela === "admin" || tela === "vitrine") && !sessaoLiberada && !slugUrl) {
+        limparMensagensConta();
+        document.getElementById("erro-conta").textContent =
+          "Digite a senha de liberação para acessar o aplicativo.";
+        tela = "conta";
+      }
+
       ["conta", "admin", "vitrine"].forEach((t) => {
         document.getElementById(`tela-${t}`).classList.toggle("oculto", t !== tela);
         document.getElementById(`aba-${t}`).classList.toggle("ativa", t === tela);
@@ -773,14 +838,16 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Se abrir o link com ?loja=..., já vai direto para a vitrine
     const params = new URLSearchParams(window.location.search);
     const slugUrl = params.get("loja");
 
     aplicarVisual();
     preencherCampos();
+
     if (slugUrl) {
       irPara("vitrine");
+    } else {
+      irPara("conta");
     }
   </script>
 </body>
