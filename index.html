@@ -338,9 +338,25 @@
       font-weight: 600;
     }
 
+    .area-colar-foto {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 1px dashed #9ca3af;
+      border-radius: 8px;
+      background: #f9fafb;
+      font-size: 0.84rem;
+      color: #374151;
+      outline: none;
+    }
+
+    .area-colar-foto:focus {
+      border-color: var(--cor-principal);
+      background: #fff;
+    }
+
     .preview-galeria {
       margin-top: 8px;
-      max-height: 110px;
+      max-height: 120px;
       max-width: 100%;
       border-radius: 8px;
       border: 1px solid #d1d5db;
@@ -459,17 +475,16 @@
               <option value="escuro">Gradiente Escuro</option>
               <option value="quente">Gradiente Quente</option>
               <option value="oceano">Gradiente Oceano</option>
-              <option value="imagem">Imagem da Galeria / Link (Sem Escurecer)</option>
+              <option value="imagem">Imagem da Galeria / Colada (Sem Escurecer)</option>
             </select>
           </div>
           <div>
-            <label for="admin-fundo-galeria">Foto do Fundo da Galeria (Qualquer Formato)</label>
+            <label for="admin-fundo-galeria">Exportar / Escolher Fundo da Galeria</label>
             <input type="file" id="admin-fundo-galeria" accept="image/*" onchange="escolherFundoGaleria(event)" />
+            <div class="area-colar-foto" contenteditable="true" onpaste="colarFundo(event)">
+              Toque aqui e cole a imagem do fundo (Colar)
+            </div>
             <img id="preview-fundo-galeria" class="preview-galeria" alt="Prévia do fundo" />
-          </div>
-          <div style="grid-column: 1 / -1;">
-            <label for="admin-fundo-url">URL do Papel de Parede (opcional)</label>
-            <input type="url" id="admin-fundo-url" placeholder="https://..." oninput="aoDigitarUrlFundo()" />
           </div>
           <div style="grid-column: 1 / -1;">
             <label for="admin-desc">Descrição / Recado da Loja</label>
@@ -500,15 +515,14 @@
             <input type="number" id="prod-preco" step="0.01" min="0" placeholder="Ex.: 59.90" />
           </div>
           <div>
-            <label for="prod-foto-galeria">Foto do Produto da Galeria (Qualquer Formato)</label>
+            <label for="prod-foto-galeria">Foto do Produto (Galeria - Qualquer Formato)</label>
             <input type="file" id="prod-foto-galeria" accept="image/*" onchange="escolherFotoProdutoGaleria(event)" />
+            <div class="area-colar-foto" id="caixa-colar-produto" contenteditable="true" onpaste="colarFotoProduto(event)">
+              Toque aqui e cole a foto do produto (Colar)
+            </div>
             <img id="preview-prod-galeria" class="preview-galeria" alt="Prévia do produto" />
           </div>
           <div>
-            <label for="prod-foto">URL da Foto (opcional)</label>
-            <input type="url" id="prod-foto" placeholder="https://..." oninput="aoDigitarUrlProduto()" />
-          </div>
-          <div style="grid-column: 1 / -1;">
             <label for="prod-desc">Descrição</label>
             <input type="text" id="prod-desc" placeholder="Detalhes do produto" />
           </div>
@@ -562,7 +576,7 @@
   <script>
     const SENHA_MESTRA_LIBERACAO = "satajason";
     const URL_BASE_GITHUB_PAGES = "https://satavendedor-spec.github.io/loja-virtual/";
-    const STORAGE_KEY = "loja_virtual_app_v4";
+    const STORAGE_KEY = "loja_virtual_app_v5";
 
     const CHAVE_PIX_10 = "Jeancarlosoliveiradasilva32@gmail.com";
     const PARTES_RECEBEDOR_10 = ["JEAN CARLOS", "OLIVEIRA", "SILVA"];
@@ -577,7 +591,6 @@
       whatsapp: "",
       cor: "#e11d48",
       fundoTipo: "escuro",
-      fundoUrl: "",
       fundoImagemData: "",
       descricao: "Confira nossos produtos e faça seu pedido.",
       produtos: []
@@ -605,7 +618,6 @@
       }
     }
 
-    // Converte qualquer imagem da galeria para dataURL otimizado sem escurecer
     function processarImagemGaleria(arquivo, maxLargura = 900, qualidade = 0.85) {
       return new Promise((resolve, reject) => {
         if (!arquivo) return reject(new Error("Sem arquivo"));
@@ -635,9 +647,31 @@
       });
     }
 
+    function extrairArquivoColado(event) {
+      const itens = event.clipboardData?.items || [];
+      for (const item of itens) {
+        if (item.type && item.type.startsWith("image/")) {
+          return item.getAsFile();
+        }
+      }
+      return null;
+    }
+
     async function escolherFundoGaleria(event) {
       const arquivo = event.target.files?.[0];
       if (!arquivo) return;
+      await aplicarArquivoFundo(arquivo);
+    }
+
+    async function colarFundo(event) {
+      const arquivo = extrairArquivoColado(event);
+      if (!arquivo) return;
+      event.preventDefault();
+      await aplicarArquivoFundo(arquivo);
+      if (event.target) event.target.textContent = "Imagem do fundo colada!";
+    }
+
+    async function aplicarArquivoFundo(arquivo) {
       try {
         const dataUrl = await processarImagemGaleria(arquivo, 1080, 0.85);
         loja.fundoImagemData = dataUrl;
@@ -648,7 +682,7 @@
         preview.style.display = "block";
         aplicarVisual();
       } catch {
-        alert("Não foi possível carregar essa imagem da galeria.");
+        alert("Não foi possível carregar essa imagem.");
       }
     }
 
@@ -657,43 +691,29 @@
       aplicarVisual();
     }
 
-    function aoDigitarUrlFundo() {
-      const url = document.getElementById("admin-fundo-url").value.trim();
-      loja.fundoUrl = url;
-      if (url) {
-        loja.fundoTipo = "imagem";
-        document.getElementById("admin-fundo-tipo").value = "imagem";
-        const preview = document.getElementById("preview-fundo-galeria");
-        preview.src = url;
-        preview.style.display = "block";
-      }
-      aplicarVisual();
-    }
-
     async function escolherFotoProdutoGaleria(event) {
       const arquivo = event.target.files?.[0];
       if (!arquivo) return;
+      await aplicarArquivoProduto(arquivo);
+    }
+
+    async function colarFotoProduto(event) {
+      const arquivo = extrairArquivoColado(event);
+      if (!arquivo) return;
+      event.preventDefault();
+      await aplicarArquivoProduto(arquivo);
+      if (event.target) event.target.textContent = "Foto do produto colada!";
+    }
+
+    async function aplicarArquivoProduto(arquivo) {
       try {
         const dataUrl = await processarImagemGaleria(arquivo, 800, 0.85);
         fotoProdutoAtual = dataUrl;
-        document.getElementById("prod-foto").value = "";
         const preview = document.getElementById("preview-prod-galeria");
         preview.src = dataUrl;
         preview.style.display = "block";
       } catch {
         alert("Não foi possível carregar a foto do produto.");
-      }
-    }
-
-    function aoDigitarUrlProduto() {
-      const url = document.getElementById("prod-foto").value.trim();
-      fotoProdutoAtual = url;
-      const preview = document.getElementById("preview-prod-galeria");
-      if (url) {
-        preview.src = url;
-        preview.style.display = "block";
-      } else {
-        preview.style.display = "none";
       }
     }
 
@@ -877,11 +897,8 @@
         fundo = "linear-gradient(135deg, #7c2d12, #be123c)";
       } else if (loja.fundoTipo === "oceano") {
         fundo = "linear-gradient(135deg, #0f172a, #0369a1)";
-      } else if (loja.fundoTipo === "imagem") {
-        const origem = loja.fundoImagemData || (loja.fundoUrl ? loja.fundoUrl.trim().replace(/"/g, "") : "");
-        if (origem) {
-          fundo = `url("${origem}")`;
-        }
+      } else if (loja.fundoTipo === "imagem" && loja.fundoImagemData) {
+        fundo = `url("${loja.fundoImagemData}")`;
       }
 
       document.documentElement.style.setProperty("--fundo-loja", fundo);
@@ -911,13 +928,11 @@
       document.getElementById("admin-whatsapp").value = loja.whatsapp;
       document.getElementById("admin-cor").value = loja.cor;
       document.getElementById("admin-fundo-tipo").value = loja.fundoTipo;
-      document.getElementById("admin-fundo-url").value = loja.fundoUrl;
       document.getElementById("admin-desc").value = loja.descricao;
 
       const previewFundo = document.getElementById("preview-fundo-galeria");
-      const srcFundo = loja.fundoImagemData || loja.fundoUrl;
-      if (srcFundo) {
-        previewFundo.src = srcFundo;
+      if (loja.fundoImagemData) {
+        previewFundo.src = loja.fundoImagemData;
         previewFundo.style.display = "block";
       } else {
         previewFundo.style.display = "none";
@@ -988,7 +1003,6 @@
       loja.whatsapp = document.getElementById("admin-whatsapp").value.replace(/\D/g, "");
       loja.cor = document.getElementById("admin-cor").value;
       loja.fundoTipo = document.getElementById("admin-fundo-tipo").value;
-      loja.fundoUrl = document.getElementById("admin-fundo-url").value.trim();
       loja.descricao = document.getElementById("admin-desc").value.trim() || "Confira nossos produtos.";
 
       salvarDados();
@@ -1009,8 +1023,7 @@
     function adicionarProduto() {
       const nome = document.getElementById("prod-nome").value.trim();
       const preco = parseFloat(document.getElementById("prod-preco").value);
-      const urlDigitada = document.getElementById("prod-foto").value.trim();
-      const foto = fotoProdutoAtual || urlDigitada;
+      const foto = fotoProdutoAtual;
       const desc = document.getElementById("prod-desc").value.trim();
 
       if (!nome || isNaN(preco) || preco <= 0) {
@@ -1025,9 +1038,9 @@
 
       document.getElementById("prod-nome").value = "";
       document.getElementById("prod-preco").value = "";
-      document.getElementById("prod-foto").value = "";
       document.getElementById("prod-foto-galeria").value = "";
       document.getElementById("prod-desc").value = "";
+      document.getElementById("caixa-colar-produto").textContent = "Toque aqui e cole a foto do produto (Colar)";
       fotoProdutoAtual = "";
       const preview = document.getElementById("preview-prod-galeria");
       preview.src = "";
