@@ -166,6 +166,7 @@
       background: var(--fundo-loja);
       background-size: cover;
       background-position: center;
+      background-repeat: no-repeat;
       border-radius: 18px;
       padding: 24px 16px 32px;
       color: #fff;
@@ -173,8 +174,7 @@
     }
 
     .vitrine-topo {
-      background: rgba(17, 24, 39, 0.78);
-      backdrop-filter: blur(6px);
+      background: rgba(17, 24, 39, 0.72);
       padding: 18px;
       border-radius: 14px;
       margin-bottom: 20px;
@@ -219,9 +219,12 @@
 
     .card-produto img {
       width: 100%;
-      height: 140px;
+      height: 155px;
       object-fit: cover;
-      background: #e5e7eb;
+      display: block;
+      background: #f3f4f6;
+      filter: none;
+      opacity: 1;
     }
 
     .card-corpo {
@@ -334,6 +337,16 @@
       font-size: 0.86rem;
       font-weight: 600;
     }
+
+    .preview-galeria {
+      margin-top: 8px;
+      max-height: 110px;
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      display: none;
+      object-fit: cover;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
@@ -348,7 +361,7 @@
   </header>
 
   <main class="container">
-    <!-- TELA 1: LIBERAÇÃO OBRIGATÓRIA AO ABRIR + PIX R$ 10,00 + CADASTRO / LOGIN -->
+    <!-- TELA 1: LIBERAÇÃO + PIX R$ 10,00 + CADASTRO / LOGIN -->
     <section id="tela-conta">
       <div class="card-box">
         <h2>Liberação do Aplicativo</h2>
@@ -391,7 +404,7 @@
         <div class="box-pix-loja" id="box-pix-liberacao">
           <h3>Desbloquear via PIX — R$ 10,00</h3>
           <p style="font-size:0.86rem;color:#d1d5db;">
-            Faça um PIX de <strong>R$ 10,00</strong> para o recebedor abaixo e envie o comprovante na caixa de envio para liberar na hora.
+            Faça um PIX de <strong>R$ 10,00</strong> para o recebedor abaixo e envie o comprovante da galeria na caixa de envio para liberar na hora.
           </p>
 
           <div class="box-pix-dados">
@@ -405,7 +418,7 @@
 
           <div class="caixa-comprovante-loja">
             <label for="input-comprovante-pix" style="color:#34d399;margin-bottom:8px;">
-              Caixa de Envio de Comprovante (R$ 10,00)
+              Caixa de Envio de Comprovante (Galeria - Qualquer Formato)
             </label>
             <input type="file" id="input-comprovante-pix" accept="image/*" onchange="validarComprovantePix10(event)" />
             <div id="arquivo-comprovante-nome" style="font-size:0.8rem;color:#9ca3af;margin-top:6px;">
@@ -442,16 +455,21 @@
           </div>
           <div>
             <label for="admin-fundo-tipo">Papel de Parede / Fundo</label>
-            <select id="admin-fundo-tipo">
+            <select id="admin-fundo-tipo" onchange="aoMudarTipoFundo()">
               <option value="escuro">Gradiente Escuro</option>
               <option value="quente">Gradiente Quente</option>
               <option value="oceano">Gradiente Oceano</option>
-              <option value="imagem">Imagem por Link (URL)</option>
+              <option value="imagem">Imagem da Galeria / Link (Sem Escurecer)</option>
             </select>
           </div>
           <div>
+            <label for="admin-fundo-galeria">Foto do Fundo da Galeria (Qualquer Formato)</label>
+            <input type="file" id="admin-fundo-galeria" accept="image/*" onchange="escolherFundoGaleria(event)" />
+            <img id="preview-fundo-galeria" class="preview-galeria" alt="Prévia do fundo" />
+          </div>
+          <div style="grid-column: 1 / -1;">
             <label for="admin-fundo-url">URL do Papel de Parede (opcional)</label>
-            <input type="url" id="admin-fundo-url" placeholder="https://..." />
+            <input type="url" id="admin-fundo-url" placeholder="https://..." oninput="aoDigitarUrlFundo()" />
           </div>
           <div style="grid-column: 1 / -1;">
             <label for="admin-desc">Descrição / Recado da Loja</label>
@@ -482,10 +500,15 @@
             <input type="number" id="prod-preco" step="0.01" min="0" placeholder="Ex.: 59.90" />
           </div>
           <div>
-            <label for="prod-foto">URL da Foto (opcional)</label>
-            <input type="url" id="prod-foto" placeholder="https://..." />
+            <label for="prod-foto-galeria">Foto do Produto da Galeria (Qualquer Formato)</label>
+            <input type="file" id="prod-foto-galeria" accept="image/*" onchange="escolherFotoProdutoGaleria(event)" />
+            <img id="preview-prod-galeria" class="preview-galeria" alt="Prévia do produto" />
           </div>
           <div>
+            <label for="prod-foto">URL da Foto (opcional)</label>
+            <input type="url" id="prod-foto" placeholder="https://..." oninput="aoDigitarUrlProduto()" />
+          </div>
+          <div style="grid-column: 1 / -1;">
             <label for="prod-desc">Descrição</label>
             <input type="text" id="prod-desc" placeholder="Detalhes do produto" />
           </div>
@@ -539,9 +562,8 @@
   <script>
     const SENHA_MESTRA_LIBERACAO = "satajason";
     const URL_BASE_GITHUB_PAGES = "https://satavendedor-spec.github.io/loja-virtual/";
-    const STORAGE_KEY = "loja_virtual_app_v3";
+    const STORAGE_KEY = "loja_virtual_app_v4";
 
-    // CONFIGURAÇÃO PIX R$ 10,00
     const CHAVE_PIX_10 = "Jeancarlosoliveiradasilva32@gmail.com";
     const PARTES_RECEBEDOR_10 = ["JEAN CARLOS", "OLIVEIRA", "SILVA"];
     const VALOR_PIX_10 = "10,00";
@@ -556,6 +578,7 @@
       cor: "#e11d48",
       fundoTipo: "escuro",
       fundoUrl: "",
+      fundoImagemData: "",
       descricao: "Confira nossos produtos e faça seu pedido.",
       produtos: []
     };
@@ -563,6 +586,7 @@
     let loja = carregarDados();
     let carrinho = [];
     let sessaoLiberada = false;
+    let fotoProdutoAtual = "";
 
     function carregarDados() {
       try {
@@ -574,7 +598,103 @@
     }
 
     function salvarDados() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(loja));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(loja));
+      } catch (e) {
+        alert("A imagem ficou muito grande para salvar no navegador. Escolha uma foto menor da galeria.");
+      }
+    }
+
+    // Converte qualquer imagem da galeria para dataURL otimizado sem escurecer
+    function processarImagemGaleria(arquivo, maxLargura = 900, qualidade = 0.85) {
+      return new Promise((resolve, reject) => {
+        if (!arquivo) return reject(new Error("Sem arquivo"));
+        const leitor = new FileReader();
+        leitor.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let largura = img.width;
+            let altura = img.height;
+            if (largura > maxLargura) {
+              altura = Math.round((altura * maxLargura) / largura);
+              largura = maxLargura;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = largura;
+            canvas.height = altura;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, largura, altura);
+            const isPng = arquivo.type === "image/png";
+            resolve(canvas.toDataURL(isPng ? "image/png" : "image/jpeg", isPng ? undefined : qualidade));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        leitor.onerror = reject;
+        leitor.readAsDataURL(arquivo);
+      });
+    }
+
+    async function escolherFundoGaleria(event) {
+      const arquivo = event.target.files?.[0];
+      if (!arquivo) return;
+      try {
+        const dataUrl = await processarImagemGaleria(arquivo, 1080, 0.85);
+        loja.fundoImagemData = dataUrl;
+        loja.fundoTipo = "imagem";
+        document.getElementById("admin-fundo-tipo").value = "imagem";
+        const preview = document.getElementById("preview-fundo-galeria");
+        preview.src = dataUrl;
+        preview.style.display = "block";
+        aplicarVisual();
+      } catch {
+        alert("Não foi possível carregar essa imagem da galeria.");
+      }
+    }
+
+    function aoMudarTipoFundo() {
+      loja.fundoTipo = document.getElementById("admin-fundo-tipo").value;
+      aplicarVisual();
+    }
+
+    function aoDigitarUrlFundo() {
+      const url = document.getElementById("admin-fundo-url").value.trim();
+      loja.fundoUrl = url;
+      if (url) {
+        loja.fundoTipo = "imagem";
+        document.getElementById("admin-fundo-tipo").value = "imagem";
+        const preview = document.getElementById("preview-fundo-galeria");
+        preview.src = url;
+        preview.style.display = "block";
+      }
+      aplicarVisual();
+    }
+
+    async function escolherFotoProdutoGaleria(event) {
+      const arquivo = event.target.files?.[0];
+      if (!arquivo) return;
+      try {
+        const dataUrl = await processarImagemGaleria(arquivo, 800, 0.85);
+        fotoProdutoAtual = dataUrl;
+        document.getElementById("prod-foto").value = "";
+        const preview = document.getElementById("preview-prod-galeria");
+        preview.src = dataUrl;
+        preview.style.display = "block";
+      } catch {
+        alert("Não foi possível carregar a foto do produto.");
+      }
+    }
+
+    function aoDigitarUrlProduto() {
+      const url = document.getElementById("prod-foto").value.trim();
+      fotoProdutoAtual = url;
+      const preview = document.getElementById("preview-prod-galeria");
+      if (url) {
+        preview.src = url;
+        preview.style.display = "block";
+      } else {
+        preview.style.display = "none";
+      }
     }
 
     function limparMensagensConta() {
@@ -668,7 +788,8 @@
       }
 
       try {
-        const resultado = await Tesseract.recognize(arquivo, "por");
+        const imagemOtimizada = await processarImagemGaleria(arquivo, 1200, 0.92);
+        const resultado = await Tesseract.recognize(imagemOtimizada, "por");
         const checagem = conferirComprovantePix10(resultado.data?.text || "");
 
         if (checagem.aprovado) {
@@ -756,9 +877,11 @@
         fundo = "linear-gradient(135deg, #7c2d12, #be123c)";
       } else if (loja.fundoTipo === "oceano") {
         fundo = "linear-gradient(135deg, #0f172a, #0369a1)";
-      } else if (loja.fundoTipo === "imagem" && loja.fundoUrl.trim()) {
-        const cleanUrl = loja.fundoUrl.trim().replace(/"/g, "");
-        fundo = `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url("${cleanUrl}")`;
+      } else if (loja.fundoTipo === "imagem") {
+        const origem = loja.fundoImagemData || (loja.fundoUrl ? loja.fundoUrl.trim().replace(/"/g, "") : "");
+        if (origem) {
+          fundo = `url("${origem}")`;
+        }
       }
 
       document.documentElement.style.setProperty("--fundo-loja", fundo);
@@ -790,6 +913,15 @@
       document.getElementById("admin-fundo-tipo").value = loja.fundoTipo;
       document.getElementById("admin-fundo-url").value = loja.fundoUrl;
       document.getElementById("admin-desc").value = loja.descricao;
+
+      const previewFundo = document.getElementById("preview-fundo-galeria");
+      const srcFundo = loja.fundoImagemData || loja.fundoUrl;
+      if (srcFundo) {
+        previewFundo.src = srcFundo;
+        previewFundo.style.display = "block";
+      } else {
+        previewFundo.style.display = "none";
+      }
 
       atualizarLinkBox();
       renderProdutosAdmin();
@@ -877,7 +1009,8 @@
     function adicionarProduto() {
       const nome = document.getElementById("prod-nome").value.trim();
       const preco = parseFloat(document.getElementById("prod-preco").value);
-      const foto = document.getElementById("prod-foto").value.trim();
+      const urlDigitada = document.getElementById("prod-foto").value.trim();
+      const foto = fotoProdutoAtual || urlDigitada;
       const desc = document.getElementById("prod-desc").value.trim();
 
       if (!nome || isNaN(preco) || preco <= 0) {
@@ -893,7 +1026,12 @@
       document.getElementById("prod-nome").value = "";
       document.getElementById("prod-preco").value = "";
       document.getElementById("prod-foto").value = "";
+      document.getElementById("prod-foto-galeria").value = "";
       document.getElementById("prod-desc").value = "";
+      fotoProdutoAtual = "";
+      const preview = document.getElementById("preview-prod-galeria");
+      preview.src = "";
+      preview.style.display = "none";
     }
 
     function excluirProduto(id) {
@@ -915,9 +1053,12 @@
         .map(
           (p) => `
           <div class="item-linha">
-            <div>
-              <strong>${esc(p.nome)}</strong> — ${moeda(p.preco)}
-              <div style="font-size:0.82rem;color:#6b7280;">${esc(p.desc || "")}</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nome)}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;" />` : ""}
+              <div>
+                <strong>${esc(p.nome)}</strong> — ${moeda(p.preco)}
+                <div style="font-size:0.82rem;color:#6b7280;">${esc(p.desc || "")}</div>
+              </div>
             </div>
             <button class="btn btn-claro" onclick="excluirProduto(${p.id})">Excluir</button>
           </div>
@@ -939,8 +1080,8 @@
       grade.innerHTML = loja.produtos
         .map((p) => {
           const img = p.foto
-            ? `<img src="${esc(p.foto)}" alt="${esc(p.nome)}" onerror="this.style.display='none'" />`
-            : `<div style="height:110px;background:#e5e7eb;color:#374151;display:flex;align-items:center;justify-content:center;font-weight:700;">${esc(p.nome)}</div>`;
+            ? `<img src="${esc(p.foto)}" alt="${esc(p.nome)}" />`
+            : `<div style="height:120px;background:#f3f4f6;color:#374151;display:flex;align-items:center;justify-content:center;font-weight:700;">${esc(p.nome)}</div>`;
 
           return `
             <article class="card-produto">
