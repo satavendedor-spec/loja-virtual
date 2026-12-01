@@ -289,7 +289,53 @@
       font-weight: 600;
       color: #b91c1c;
     }
+
+    .box-pix-loja {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #111827;
+      color: #f9fafb;
+      border: 1px solid #374151;
+    }
+
+    .box-pix-loja h3 {
+      font-size: 1.02rem;
+      color: #34d399;
+      margin-bottom: 6px;
+    }
+
+    .box-pix-dados {
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0 12px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      word-break: break-all;
+    }
+
+    .caixa-comprovante-loja {
+      background: #0f172a;
+      border: 1px dashed #34d399;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .aviso-recebimento-loja {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #1f2937;
+      border: 1px solid #4b5563;
+      color: #fbbf24;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
   <header class="topo">
@@ -302,12 +348,12 @@
   </header>
 
   <main class="container">
-    <!-- TELA 1: LIBERAÇÃO OBRIGATÓRIA AO ABRIR + CADASTRO / LOGIN -->
+    <!-- TELA 1: LIBERAÇÃO OBRIGATÓRIA AO ABRIR + PIX R$ 10,00 + CADASTRO / LOGIN -->
     <section id="tela-conta">
       <div class="card-box">
         <h2>Liberação do Aplicativo</h2>
         <p style="font-size:0.9rem;color:#4b5563;margin-bottom:14px;">
-          Digite a <strong>senha de liberação</strong> para desbloquear o aplicativo e gerenciar sua loja.
+          Digite a <strong>senha de liberação</strong> ou pague o <strong>PIX de R$ 10,00</strong> e envie o comprovante para desbloquear o aplicativo.
         </p>
 
         <div class="grade-form">
@@ -340,6 +386,36 @@
 
         <div class="status-msg" id="msg-conta"></div>
         <div class="erro-msg" id="erro-conta"></div>
+
+        <!-- CAIXA DE PAGAMENTO PIX R$ 10,00 E ENVIO DE COMPROVANTE -->
+        <div class="box-pix-loja" id="box-pix-liberacao">
+          <h3>Desbloquear via PIX — R$ 10,00</h3>
+          <p style="font-size:0.86rem;color:#d1d5db;">
+            Faça um PIX de <strong>R$ 10,00</strong> para o recebedor abaixo e envie o comprovante na caixa de envio para liberar na hora.
+          </p>
+
+          <div class="box-pix-dados">
+            <div><strong>Recebedor:</strong> Jean Carlos Oliveira da Silva</div>
+            <div><strong>Chave PIX:</strong> <span id="texto-chave-pix-10" style="color:#34d399;font-weight:700;">Jeancarlosoliveiradasilva32@gmail.com</span></div>
+            <div><strong>Valor:</strong> <span style="color:#34d399;font-weight:700;">R$ 10,00</span></div>
+            <div class="acoes" style="margin-top:10px;">
+              <button type="button" class="btn btn-claro" onclick="copiarChavePix10()">Copiar Chave PIX</button>
+            </div>
+          </div>
+
+          <div class="caixa-comprovante-loja">
+            <label for="input-comprovante-pix" style="color:#34d399;margin-bottom:8px;">
+              Caixa de Envio de Comprovante (R$ 10,00)
+            </label>
+            <input type="file" id="input-comprovante-pix" accept="image/*" onchange="validarComprovantePix10(event)" />
+            <div id="arquivo-comprovante-nome" style="font-size:0.8rem;color:#9ca3af;margin-top:6px;">
+              Nenhum comprovante selecionado.
+            </div>
+            <div class="aviso-recebimento-loja" id="aviso-pix-10">
+              Aguardando envio do comprovante para conferir recebimento de R$ 10,00 para Jean Carlos Oliveira da Silva.
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -465,6 +541,12 @@
     const URL_BASE_GITHUB_PAGES = "https://satavendedor-spec.github.io/loja-virtual/";
     const STORAGE_KEY = "loja_virtual_app_v3";
 
+    // CONFIGURAÇÃO PIX R$ 10,00
+    const CHAVE_PIX_10 = "Jeancarlosoliveiradasilva32@gmail.com";
+    const PARTES_RECEBEDOR_10 = ["JEAN CARLOS", "OLIVEIRA", "SILVA"];
+    const VALOR_PIX_10 = "10,00";
+    const LICENCA_STORAGE_KEY = "licenca_pro_ativa";
+
     const padrao = {
       usuario: "",
       senha: "",
@@ -500,11 +582,153 @@
       document.getElementById("erro-conta").textContent = "";
     }
 
+    function copiarChavePix10() {
+      navigator.clipboard?.writeText(CHAVE_PIX_10).catch(() => {});
+      alert("Chave PIX copiada:\n" + CHAVE_PIX_10 + "\n\nEnvie R$ 10,00 e anexe o comprovante na caixa de envio.");
+    }
+
+    function atualizarAvisoPix10(texto, corTexto, corBorda) {
+      const el = document.getElementById("aviso-pix-10");
+      if (!el) return;
+      el.textContent = texto;
+      el.style.color = corTexto;
+      el.style.borderColor = corBorda;
+    }
+
+    async function criarArquivoLicencaPix10(dadosLicenca) {
+      const conteudoJson = JSON.stringify(dadosLicenca, null, 2);
+      localStorage.setItem(LICENCA_STORAGE_KEY, "SIM");
+      localStorage.setItem("licenca_pro_dados", conteudoJson);
+
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+        try {
+          await window.Capacitor.Plugins.Filesystem.writeFile({
+            path: "licenca_pro.json",
+            data: conteudoJson,
+            directory: "DATA",
+            encoding: "utf8"
+          });
+        } catch (err) {
+          console.log("Aviso Capacitor Filesystem:", err);
+        }
+      } else {
+        const blob = new Blob([conteudoJson], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "licenca_pro.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function conferirComprovantePix10(textoBruto) {
+      const textoUpper = String(textoBruto || "").toUpperCase();
+      const textoSemEspacos = textoUpper.replace(/\s+/g, "");
+      const chaveSemEspacos = CHAVE_PIX_10.toUpperCase().replace(/\s+/g, "");
+
+      let areaRecebedor = textoUpper;
+      const idxRecebedor = textoUpper.indexOf("PARA") !== -1 ? textoUpper.indexOf("PARA") : textoUpper.indexOf("RECEBEDOR");
+      const idxPagador = textoUpper.indexOf("DADOS DO PAGADOR") !== -1 ? textoUpper.indexOf("DADOS DO PAGADOR") : textoUpper.indexOf("PAGADOR");
+
+      if (idxRecebedor !== -1 && idxPagador !== -1 && idxPagador > idxRecebedor) {
+        areaRecebedor = textoUpper.slice(idxRecebedor, idxPagador);
+      }
+
+      const temPix = textoUpper.includes("PIX") || textoUpper.includes("COMPROVANTE");
+      const temRecebedor = PARTES_RECEBEDOR_10.every((parte) => areaRecebedor.includes(parte));
+      const temChave =
+        textoSemEspacos.includes(chaveSemEspacos) ||
+        textoSemEspacos.includes("JEANCARLOSOLIVEIRADASILVA32");
+      const temValor =
+        textoUpper.includes(VALOR_PIX_10) ||
+        textoUpper.includes(VALOR_PIX_10.replace(",", "."));
+
+      return {
+        aprovado: temPix && temRecebedor && temChave && temValor,
+        temPix,
+        temRecebedor,
+        temChave,
+        temValor
+      };
+    }
+
+    async function validarComprovantePix10(event) {
+      const arquivo = event.target.files?.[0];
+      if (!arquivo) return;
+
+      document.getElementById("arquivo-comprovante-nome").textContent = "Arquivo: " + arquivo.name;
+      atualizarAvisoPix10("Analisando comprovante e conferindo recebimento de R$ 10,00...", "#fbbf24", "#d97706");
+
+      if (typeof Tesseract === "undefined") {
+        atualizarAvisoPix10("Leitor OCR indisponível no momento. Verifique sua conexão.", "#f87171", "#dc2626");
+        return;
+      }
+
+      try {
+        const resultado = await Tesseract.recognize(arquivo, "por");
+        const checagem = conferirComprovantePix10(resultado.data?.text || "");
+
+        if (checagem.aprovado) {
+          await criarArquivoLicencaPix10({
+            status: "ATIVO",
+            valor: "10.00",
+            recebedor: "Jean Carlos Oliveira da Silva",
+            chavePix: CHAVE_PIX_10,
+            dataAtivacao: new Date().toISOString()
+          });
+
+          sessaoLiberada = true;
+          atualizarAvisoPix10(
+            "Recebimento de R$ 10,00 confirmado para Jean Carlos Oliveira da Silva! Licença gerada e app liberado.",
+            "#34d399",
+            "#10b981"
+          );
+
+          setTimeout(() => {
+            irPara("admin");
+          }, 1200);
+        } else if (!checagem.temRecebedor) {
+          atualizarAvisoPix10(
+            "Recebimento não confirmado: Jean Carlos Oliveira da Silva não aparece como recebedor.",
+            "#f87171",
+            "#dc2626"
+          );
+        } else if (!checagem.temChave) {
+          atualizarAvisoPix10(
+            "Chave PIX não confere com Jeancarlosoliveiradasilva32@gmail.com.",
+            "#f87171",
+            "#dc2626"
+          );
+        } else if (!checagem.temValor) {
+          atualizarAvisoPix10(
+            "Valor de R$ 10,00 não identificado no comprovante.",
+            "#f87171",
+            "#dc2626"
+          );
+        } else {
+          atualizarAvisoPix10(
+            "Comprovante PIX não reconhecido. Envie uma imagem nítida.",
+            "#f87171",
+            "#dc2626"
+          );
+        }
+      } catch (erro) {
+        atualizarAvisoPix10("Erro ao ler o comprovante. Tente enviar outra imagem nítida.", "#f87171", "#dc2626");
+      }
+    }
+
     function validarSenhaMestra() {
+      if (sessaoLiberada || localStorage.getItem(LICENCA_STORAGE_KEY) === "SIM") {
+        sessaoLiberada = true;
+        return true;
+      }
       const digitada = document.getElementById("senha-liberacao").value.trim();
       if (digitada !== SENHA_MESTRA_LIBERACAO) {
         document.getElementById("erro-conta").textContent =
-          "Senha de liberação incorreta. Digite a senha correta para liberar o app.";
+          "Senha de liberação incorreta. Digite a senha ou envie o comprovante PIX de R$ 10,00.";
         return false;
       }
       sessaoLiberada = true;
@@ -620,8 +844,9 @@
 
     function bloquearSessaoAdmin() {
       sessaoLiberada = false;
+      localStorage.removeItem(LICENCA_STORAGE_KEY);
       document.getElementById("senha-liberacao").value = "";
-      document.getElementById("msg-conta").textContent = "App bloqueado. Digite a senha para liberar novamente.";
+      document.getElementById("msg-conta").textContent = "App bloqueado. Digite a senha ou envie o comprovante de R$ 10,00.";
       irPara("conta");
     }
 
@@ -820,7 +1045,7 @@
       if ((tela === "admin" || tela === "vitrine") && !sessaoLiberada && !slugUrl) {
         limparMensagensConta();
         document.getElementById("erro-conta").textContent =
-          "Digite a senha de liberação para acessar o aplicativo.";
+          "Digite a senha de liberação ou envie o comprovante PIX de R$ 10,00 para acessar o aplicativo.";
         tela = "conta";
       }
 
@@ -841,11 +1066,17 @@
     const params = new URLSearchParams(window.location.search);
     const slugUrl = params.get("loja");
 
+    if (localStorage.getItem(LICENCA_STORAGE_KEY) === "SIM") {
+      sessaoLiberada = true;
+    }
+
     aplicarVisual();
     preencherCampos();
 
     if (slugUrl) {
       irPara("vitrine");
+    } else if (sessaoLiberada) {
+      irPara("admin");
     } else {
       irPara("conta");
     }
