@@ -1,0 +1,45 @@
+name: Gerar APK Loja Virtual
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Criar projeto Android com Capacitor
+        run: |
+          mkdir -p android-app
+          cd android-app
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Loja Virtual" "com.lojavirtual.app" --web-dir="www"
+          mkdir -p www
+          echo '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=https://SEU-USUARIO.github.io/loja-virtual/"></head><body>Carregando Loja Virtual...</body></html>' > www/index.html
+          npx cap add android
+          npx cap sync android
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Salvar APK para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: loja-virtual-apk
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
