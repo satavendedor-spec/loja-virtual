@@ -32,7 +32,23 @@ jobs:
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "Loja Virtual" "com.lojavirtual.app" --web-dir="www"
           mkdir -p www
-          echo '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=https://SEU-USUARIO.github.io/loja-virtual/"></head><body>Carregando Loja Virtual...</body></html>' > www/index.html
+          cat <<'EOF' > www/index.html
+          <!DOCTYPE html>
+          <html lang="pt-BR">
+          <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <meta http-equiv="refresh" content="0;url=https://satavendedor-spec.github.io/loja-virtual/" />
+            <title>Loja Virtual</title>
+          </head>
+          <body>
+            <p>A abrir Loja Virtual...</p>
+            <script>
+              window.location.replace("https://satavendedor-spec.github.io/loja-virtual/");
+            </script>
+          </body>
+          </html>
+          EOF
           npx cap add android
           npx cap sync android
           cd android
