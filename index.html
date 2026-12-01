@@ -338,6 +338,17 @@
       font-weight: 600;
     }
 
+    .login-gerado-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #064e3b;
+      border: 1px solid #34d399;
+      color: #ecfdf5;
+      font-size: 0.88rem;
+      display: none;
+    }
+
     .area-colar-foto {
       margin-top: 8px;
       padding: 10px 12px;
@@ -377,17 +388,21 @@
   </header>
 
   <main class="container">
-    <!-- TELA 1: LIBERAÇÃO + PIX R$ 10,00 + CADASTRO / LOGIN -->
+    <!-- TELA 1: LIBERAÇÃO + LOGIN GERADO + LINKS DA LOJA E ADMIN + PIX R$ 10,00 -->
     <section id="tela-conta">
       <div class="card-box">
-        <h2>Liberação do Aplicativo</h2>
+        <h2>Liberação e Login da Loja</h2>
         <p style="font-size:0.9rem;color:#4b5563;margin-bottom:14px;">
-          Digite a <strong>senha de liberação</strong> ou pague o <strong>PIX de R$ 10,00</strong> e envie o comprovante para desbloquear o aplicativo.
+          Entre com seu <strong>Login Gerado</strong> (ou senha de liberação) ou pague o <strong>PIX de R$ 10,00</strong> e envie o comprovante para gerar seu login e seus links da loja e do administrativo.
         </p>
 
         <div class="grade-form">
-          <div style="grid-column: 1 / -1;">
-            <label for="senha-liberacao">Senha de Liberação *</label>
+          <div>
+            <label for="login-gerado-input">Login Gerado / Chave de Acesso</label>
+            <input type="text" id="login-gerado-input" placeholder="Ex.: LOJA-8F3K-29A1" />
+          </div>
+          <div>
+            <label for="senha-liberacao">Senha de Liberação (opcional se usar Login Gerado)</label>
             <input type="password" id="senha-liberacao" placeholder="Digite a senha para liberar o app" />
           </div>
           <div>
@@ -410,6 +425,7 @@
 
         <div class="acoes">
           <button class="btn btn-primario" onclick="salvarContaEEntrar()">Liberar e Salvar Loja</button>
+          <button class="btn btn-escuro" onclick="entrarComLoginGerado()">Entrar com Login Gerado</button>
           <button class="btn btn-claro" onclick="entrarLojaSalva()">Liberar e Entrar na Loja Salva</button>
         </div>
 
@@ -420,7 +436,7 @@
         <div class="box-pix-loja" id="box-pix-liberacao">
           <h3>Desbloquear via PIX — R$ 10,00</h3>
           <p style="font-size:0.86rem;color:#d1d5db;">
-            Faça um PIX de <strong>R$ 10,00</strong> para o recebedor abaixo e envie o comprovante da galeria na caixa de envio para liberar na hora.
+            Faça um PIX de <strong>R$ 10,00</strong> para o recebedor abaixo e envie o comprovante da galeria na caixa de envio para receber seu login e os links da loja e do administrativo na hora.
           </p>
 
           <div class="box-pix-dados">
@@ -443,6 +459,21 @@
             <div class="aviso-recebimento-loja" id="aviso-pix-10">
               Aguardando envio do comprovante para conferir recebimento de R$ 10,00 para Jean Carlos Oliveira da Silva.
             </div>
+            <div class="login-gerado-box" id="box-login-gerado-resultado">
+              <div><strong>Seu Login Gerado:</strong> <span id="valor-login-gerado" style="font-size:1rem;text-decoration:underline;"></span></div>
+              <div style="margin-top:8px;font-size:0.84rem;line-height:1.45;">
+                <div><strong>Link da Loja:</strong> <span id="link-loja-liberado"></span></div>
+                <div><strong>Link Administrativo:</strong> <span id="link-admin-liberado"></span></div>
+              </div>
+              <div style="font-size:0.8rem;margin-top:6px;color:#a7f3d0;">
+                Guarde seu login, o link administrativo e o arquivo <strong>licenca_pro.json</strong>. Para divulgar aos clientes, use apenas o <strong>Link da Loja</strong>.
+              </div>
+              <div class="acoes" style="margin-top:8px;">
+                <button type="button" class="btn btn-claro" onclick="copiarLoginGerado()">Copiar Login</button>
+                <button type="button" class="btn btn-claro" onclick="copiarLinkLoja()">Copiar Link da Loja</button>
+                <button type="button" class="btn btn-claro" onclick="copiarLinkAdmin()">Copiar Link Admin</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -451,7 +482,7 @@
     <!-- TELA 2: PAINEL ADMINISTRATIVO DO LOJISTA -->
     <section id="tela-admin" class="oculto">
       <div class="card-box">
-        <h2>Identidade Visual, Papel de Parede e Link da Loja</h2>
+        <h2>Identidade Visual, Papel de Parede e Links da Loja</h2>
         <div class="grade-form">
           <div>
             <label for="admin-nome-loja">Nome da Loja</label>
@@ -493,13 +524,16 @@
         </div>
 
         <div class="acoes">
-          <button class="btn btn-primario" onclick="salvarAdmin()">Salvar Alterações e Gerar Link</button>
+          <button class="btn btn-primario" onclick="salvarAdmin()">Salvar Alterações e Gerar Links</button>
           <button class="btn btn-escuro" onclick="copiarLinkLoja()">Copiar Link da Loja</button>
+          <button class="btn btn-escuro" onclick="copiarLinkAdmin()">Copiar Link Administrativo</button>
           <button class="btn btn-claro" onclick="bloquearSessaoAdmin()">Bloquear Novamente</button>
           <button class="btn btn-claro" onclick="irPara('vitrine')">Ver Vitrine</button>
         </div>
 
         <div class="link-box" id="link-gerado-box">Link da loja aparecerá aqui.</div>
+        <div class="link-box" id="link-admin-gerado-box">Link administrativo aparecerá aqui.</div>
+        <div class="link-box" id="info-login-admin-box">Login gerado da conta: nenhum ainda.</div>
         <div class="status-msg" id="msg-admin"></div>
       </div>
 
@@ -576,16 +610,18 @@
   <script>
     const SENHA_MESTRA_LIBERACAO = "satajason";
     const URL_BASE_GITHUB_PAGES = "https://satavendedor-spec.github.io/loja-virtual/";
-    const STORAGE_KEY = "loja_virtual_app_v5";
+    const STORAGE_KEY = "loja_virtual_app_v7";
 
     const CHAVE_PIX_10 = "Jeancarlosoliveiradasilva32@gmail.com";
     const PARTES_RECEBEDOR_10 = ["JEAN CARLOS", "OLIVEIRA", "SILVA"];
     const VALOR_PIX_10 = "10,00";
     const LICENCA_STORAGE_KEY = "licenca_pro_ativa";
+    const LOGIN_GERADO_KEY = "licenca_pro_login";
 
     const padrao = {
       usuario: "",
       senha: "",
+      loginGerado: "",
       nomeLoja: "Minha Loja Virtual",
       slug: "minha-loja",
       whatsapp: "",
@@ -615,6 +651,63 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(loja));
       } catch (e) {
         alert("A imagem ficou muito grande para salvar no navegador. Escolha uma foto menor da galeria.");
+      }
+    }
+
+    function gerarCodigoLogin(nomeLojaDigitado) {
+      const prefixo = (nomeLojaDigitado || "LOJA")
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "")
+        .slice(0, 4)
+        .padEnd(4, "X");
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let parte1 = "";
+      let parte2 = "";
+      for (let i = 0; i < 4; i++) {
+        parte1 += chars[Math.floor(Math.random() * chars.length)];
+        parte2 += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return `${prefixo}-${parte1}-${parte2}`;
+    }
+
+    function exibirLoginGeradoNaTela(codigo) {
+      if (!codigo) return;
+      const urlLoja = gerarUrlLoja();
+      const urlAdmin = gerarUrlAdmin();
+      document.getElementById("valor-login-gerado").textContent = codigo;
+      document.getElementById("link-loja-liberado").textContent = urlLoja;
+      document.getElementById("link-admin-liberado").textContent = urlAdmin;
+      document.getElementById("box-login-gerado-resultado").style.display = "block";
+      document.getElementById("login-gerado-input").value = codigo;
+      document.getElementById("info-login-admin-box").innerHTML =
+        `<strong>Login gerado da conta:</strong> <span style="color:#065f46;font-weight:700;">${esc(codigo)}</span>`;
+    }
+
+    function copiarLoginGerado() {
+      const codigo = loja.loginGerado || localStorage.getItem(LOGIN_GERADO_KEY) || "";
+      if (!codigo) return;
+      navigator.clipboard?.writeText(codigo).catch(() => {});
+      alert("Login gerado copiado:\n" + codigo);
+    }
+
+    function entrarComLoginGerado() {
+      limparMensagensConta();
+      const digitado = document.getElementById("login-gerado-input").value.trim().toUpperCase();
+      const salvo = (loja.loginGerado || localStorage.getItem(LOGIN_GERADO_KEY) || "").toUpperCase();
+
+      if (!digitado) {
+        document.getElementById("erro-conta").textContent = "Digite o seu Login Gerado para liberar o acesso.";
+        return;
+      }
+
+      if (salvo && digitado === salvo) {
+        sessaoLiberada = true;
+        localStorage.setItem(LICENCA_STORAGE_KEY, "SIM");
+        document.getElementById("msg-conta").textContent = "Acesso liberado com o seu Login Gerado!";
+        irPara("admin");
+      } else {
+        document.getElementById("erro-conta").textContent =
+          "Login gerado não encontrado neste aparelho. Confira o código ou faça a liberação via PIX de R$ 10,00.";
       }
     }
 
@@ -739,6 +832,9 @@
       const conteudoJson = JSON.stringify(dadosLicenca, null, 2);
       localStorage.setItem(LICENCA_STORAGE_KEY, "SIM");
       localStorage.setItem("licenca_pro_dados", conteudoJson);
+      if (dadosLicenca.loginGerado) {
+        localStorage.setItem(LOGIN_GERADO_KEY, dadosLicenca.loginGerado);
+      }
 
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
         try {
@@ -813,24 +909,45 @@
         const checagem = conferirComprovantePix10(resultado.data?.text || "");
 
         if (checagem.aprovado) {
+          const nomeInformado = document.getElementById("conta-nome-loja").value.trim() || loja.nomeLoja;
+          const usuarioInformado = document.getElementById("conta-usuario").value.trim() || loja.usuario;
+          const slugInformado = slugificar(document.getElementById("conta-slug").value.trim() || nomeInformado);
+          const novoLogin = loja.loginGerado || gerarCodigoLogin(nomeInformado);
+
+          loja.nomeLoja = nomeInformado;
+          loja.usuario = usuarioInformado;
+          loja.slug = slugInformado;
+          loja.loginGerado = novoLogin;
+          salvarDados();
+
+          const linkLoja = gerarUrlLoja();
+          const linkAdmin = gerarUrlAdmin();
+
           await criarArquivoLicencaPix10({
             status: "ATIVO",
+            loginGerado: novoLogin,
+            linkLoja,
+            linkAdministrativo: linkAdmin,
+            usuario: usuarioInformado,
+            nomeLoja: nomeInformado,
             valor: "10.00",
             recebedor: "Jean Carlos Oliveira da Silva",
             chavePix: CHAVE_PIX_10,
             dataAtivacao: new Date().toISOString()
           });
 
+          exibirLoginGeradoNaTela(novoLogin);
           sessaoLiberada = true;
           atualizarAvisoPix10(
-            "Recebimento de R$ 10,00 confirmado para Jean Carlos Oliveira da Silva! Licença gerada e app liberado.",
+            "Recebimento de R$ 10,00 confirmado! Login: " + novoLogin + " | Links da loja e administrativo gerados.",
             "#34d399",
             "#10b981"
           );
 
           setTimeout(() => {
+            preencherCampos();
             irPara("admin");
-          }, 1200);
+          }, 2000);
         } else if (!checagem.temRecebedor) {
           atualizarAvisoPix10(
             "Recebimento não confirmado: Jean Carlos Oliveira da Silva não aparece como recebedor.",
@@ -869,7 +986,7 @@
       const digitada = document.getElementById("senha-liberacao").value.trim();
       if (digitada !== SENHA_MESTRA_LIBERACAO) {
         document.getElementById("erro-conta").textContent =
-          "Senha de liberação incorreta. Digite a senha ou envie o comprovante PIX de R$ 10,00.";
+          "Senha de liberação incorreta. Use seu Login Gerado, digite a senha ou envie o comprovante PIX de R$ 10,00.";
         return false;
       }
       sessaoLiberada = true;
@@ -905,23 +1022,40 @@
       document.title = loja.nomeLoja || "Loja Virtual";
     }
 
-    function gerarUrlLoja() {
-      const base = window.location.protocol.startsWith("http")
+    function obterBaseUrl() {
+      return window.location.protocol.startsWith("http")
         ? window.location.href.split("?")[0].split("#")[0]
         : URL_BASE_GITHUB_PAGES;
-      return `${base}?loja=${encodeURIComponent(loja.slug)}`;
+    }
+
+    function gerarUrlLoja() {
+      return `${obterBaseUrl()}?loja=${encodeURIComponent(loja.slug)}`;
+    }
+
+    function gerarUrlAdmin() {
+      const codigo = loja.loginGerado || localStorage.getItem(LOGIN_GERADO_KEY) || "";
+      const extraLogin = codigo ? `&login=${encodeURIComponent(codigo)}` : "";
+      return `${obterBaseUrl()}?loja=${encodeURIComponent(loja.slug)}&admin=1${extraLogin}`;
     }
 
     function atualizarLinkBox() {
-      const url = gerarUrlLoja();
+      const urlLoja = gerarUrlLoja();
+      const urlAdmin = gerarUrlAdmin();
       document.getElementById("link-gerado-box").innerHTML =
-        `<strong>Link da loja:</strong> <a href="${url}" target="_blank">${url}</a>`;
+        `<strong>Link da loja (divulgar):</strong> <a href="${urlLoja}" target="_blank">${urlLoja}</a>`;
+      document.getElementById("link-admin-gerado-box").innerHTML =
+        `<strong>Link administrativo (seu painel):</strong> <a href="${urlAdmin}" target="_blank">${urlAdmin}</a>`;
     }
 
     function preencherCampos() {
       document.getElementById("conta-usuario").value = loja.usuario;
       document.getElementById("conta-nome-loja").value = loja.nomeLoja;
       document.getElementById("conta-slug").value = loja.slug;
+
+      const loginAtual = loja.loginGerado || localStorage.getItem(LOGIN_GERADO_KEY) || "";
+      if (loginAtual) {
+        exibirLoginGeradoNaTela(loginAtual);
+      }
 
       document.getElementById("admin-nome-loja").value = loja.nomeLoja;
       document.getElementById("admin-slug").value = loja.slug;
@@ -959,6 +1093,11 @@
       loja.nomeLoja = nome;
       loja.slug = slugificar(slugDigitado || nome);
 
+      if (!loja.loginGerado) {
+        loja.loginGerado = gerarCodigoLogin(nome);
+        localStorage.setItem(LOGIN_GERADO_KEY, loja.loginGerado);
+      }
+
       salvarDados();
       preencherCampos();
       aplicarVisual();
@@ -993,7 +1132,8 @@
       sessaoLiberada = false;
       localStorage.removeItem(LICENCA_STORAGE_KEY);
       document.getElementById("senha-liberacao").value = "";
-      document.getElementById("msg-conta").textContent = "App bloqueado. Digite a senha ou envie o comprovante de R$ 10,00.";
+      document.getElementById("msg-conta").textContent =
+        "App bloqueado. Use seu Login Gerado, digite a senha ou envie o comprovante de R$ 10,00.";
       irPara("conta");
     }
 
@@ -1010,7 +1150,7 @@
       aplicarVisual();
 
       const msg = document.getElementById("msg-admin");
-      msg.textContent = "Loja salva e link atualizado!";
+      msg.textContent = "Loja salva e links da loja e administrativo atualizados!";
       setTimeout(() => (msg.textContent = ""), 2500);
     }
 
@@ -1018,6 +1158,12 @@
       const url = gerarUrlLoja();
       navigator.clipboard?.writeText(url).catch(() => {});
       alert("Link da loja:\n" + url);
+    }
+
+    function copiarLinkAdmin() {
+      const url = gerarUrlAdmin();
+      navigator.clipboard?.writeText(url).catch(() => {});
+      alert("Link administrativo:\n" + url);
     }
 
     function adicionarProduto() {
@@ -1199,7 +1345,7 @@
       if ((tela === "admin" || tela === "vitrine") && !sessaoLiberada && !slugUrl) {
         limparMensagensConta();
         document.getElementById("erro-conta").textContent =
-          "Digite a senha de liberação ou envie o comprovante PIX de R$ 10,00 para acessar o aplicativo.";
+          "Use seu Login Gerado, digite a senha ou envie o comprovante PIX de R$ 10,00 para acessar o aplicativo.";
         tela = "conta";
       }
 
@@ -1219,15 +1365,28 @@
 
     const params = new URLSearchParams(window.location.search);
     const slugUrl = params.get("loja");
+    const modoAdminUrl = params.get("admin") === "1";
+    const loginUrl = (params.get("login") || "").trim().toUpperCase();
 
     if (localStorage.getItem(LICENCA_STORAGE_KEY) === "SIM") {
       sessaoLiberada = true;
     }
 
+    if (loginUrl) {
+      document.getElementById("login-gerado-input").value = loginUrl;
+      const loginSalvo = (loja.loginGerado || localStorage.getItem(LOGIN_GERADO_KEY) || "").toUpperCase();
+      if (loginSalvo && loginUrl === loginSalvo) {
+        sessaoLiberada = true;
+        localStorage.setItem(LICENCA_STORAGE_KEY, "SIM");
+      }
+    }
+
     aplicarVisual();
     preencherCampos();
 
-    if (slugUrl) {
+    if (modoAdminUrl) {
+      irPara("admin");
+    } else if (slugUrl) {
       irPara("vitrine");
     } else if (sessaoLiberada) {
       irPara("admin");
