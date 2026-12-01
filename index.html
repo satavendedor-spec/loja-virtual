@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Loja Virtual</title>
+  <style>
+    :root {
+      --cor-principal: #e11d48;
+      --cor-texto-botao: #ffffff;
+      --fundo-loja: linear-gradient(135deg, #111827, #1f2937);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: #f3f4f6;
+      color: #111827;
+      min-height: 100vh;
+    }
+
+    header.topo {
+      background: #111827;
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header.topo h1 {
+      font-size: 1.1rem;
+    }
+
+    .abas {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .abas button {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      background: #374151;
+      color: #fff;
+    }
+
+    .abas button.ativa {
+      background: var(--cor-principal);
+      color: var(--cor-texto-botao);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 20px auto;
+      padding: 0 14px 40px;
+    }
+
+    .card-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .card-box h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+    }
+
+    .grade-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .btn-primario {
+      background: var(--cor-principal);
+      color: var(--cor-texto-botao);
+    }
+
+    .btn-escuro {
+      background: #111827;
+      color: #fff;
+    }
+
+    .btn-claro {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .link-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f9fafb;
+      border: 1px dashed #9ca3af;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      word-break: break-all;
+    }
+
+    .lista-itens {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .item-linha {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #fafafa;
+    }
+
+    .vitrine-wrap {
+      background: var(--fundo-loja);
+      background-size: cover;
+      background-position: center;
+      border-radius: 18px;
+      padding: 24px 16px 32px;
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+    }
+
+    .vitrine-topo {
+      background: rgba(17, 24, 39, 0.78);
+      backdrop-filter: blur(6px);
+      padding: 18px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+
+    .vitrine-topo h2 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .vitrine-topo p {
+      font-size: 0.95rem;
+      color: #e5e7eb;
+    }
+
+    .vitrine-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 760px) {
+      .vitrine-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .produtos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .card-produto {
+      background: #fff;
+      color: #111827;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+    }
+
+    .card-produto img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      background: #e5e7eb;
+    }
+
+    .card-corpo {
+      padding: 12px;
+    }
+
+    .card-corpo h3 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .card-corpo p {
+      font-size: 0.85rem;
+      color: #4b5563;
+      margin-bottom: 8px;
+    }
+
+    .preco {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--cor-principal);
+      margin-bottom: 10px;
+    }
+
+    .carrinho-box {
+      background: rgba(255, 255, 255, 0.96);
+      color: #111827;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+    }
+
+    .carrinho-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 0.9rem;
+    }
+
+    .total-box {
+      margin-top: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .oculto {
+      display: none;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #065f46;
+    }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <h1 id="titulo-app">Loja Virtual</h1>
+    <div class="abas" id="barra-abas">
+      <button id="aba-conta" class="ativa" onclick="irPara('conta')">Conta / Login</button>
+      <button id="aba-admin" onclick="irPara('admin')">Admin da Loja</button>
+      <button id="aba-vitrine" onclick="irPara('vitrine')">Vitrine do Cliente</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TELA 1: CADASTRO E LOGIN DO LOJISTA -->
+    <section id="tela-conta">
+      <div class="card-box">
+        <h2>Cadastro / Acesso da Loja</h2>
+        <div class="grade-form">
+          <div>
+            <label for="conta-usuario">Usuário ou E-mail</label>
+            <input type="text" id="conta-usuario" placeholder="Ex.: lojista@exemplo.com" />
+          </div>
+          <div>
+            <label for="conta-senha">Senha / Chave de Acesso</label>
+            <input type="password" id="conta-senha" placeholder="Digite sua senha" />
+          </div>
+          <div>
+            <label for="conta-nome-loja">Nome da Loja</label>
+            <input type="text" id="conta-nome-loja" placeholder="Ex.: Loja do João" />
+          </div>
+          <div>
+            <label for="conta-slug">Link Personalizado (slug)</label>
+            <input type="text" id="conta-slug" placeholder="Ex.: loja-do-joao" />
+          </div>
+        </div>
+        <div class="acoes">
+          <button class="btn btn-primario" onclick="salvarContaEEntrar()">Criar / Salvar Loja e Abrir Admin</button>
+          <button class="btn btn-claro" onclick="entrarLojaSalva()">Entrar na Loja Salva</button>
+        </div>
+        <div class="status-msg" id="msg-conta"></div>
+      </div>
+    </section>
+
+    <!-- TELA 2: PAINEL ADMINISTRATIVO DO LOJISTA -->
+    <section id="tela-admin" class="oculto">
+      <div class="card-box">
+        <h2>Identidade Visual, Papel de Parede e Link da Loja</h2>
+        <div class="grade-form">
+          <div>
+            <label for="admin-nome-loja">Nome da Loja</label>
+            <input type="text" id="admin-nome-loja" />
+          </div>
+          <div>
+            <label for="admin-slug">Nome no Link (?loja=...)</label>
+            <input type="text" id="admin-slug" />
+          </div>
+          <div>
+            <label for="admin-whatsapp">WhatsApp (com DDD)</label>
+            <input type="text" id="admin-whatsapp" placeholder="Ex.: 47999999999" />
+          </div>
+          <div>
+            <label for="admin-cor">Cor Principal</label>
+            <input type="color" id="admin-cor" value="#e11d48" />
+          </div>
+          <div>
+            <label for="admin-fundo-tipo">Papel de Parede / Fundo</label>
+            <select id="admin-fundo-tipo">
+              <option value="escuro">Gradiente Escuro</option>
+              <option value="quente">Gradiente Quente</option>
+              <option value="oceano">Gradiente Oceano</option>
+              <option value="imagem">Imagem por Link (URL)</option>
+            </select>
+          </div>
+          <div>
+            <label for="admin-fundo-url">URL do Papel de Parede (opcional)</label>
+            <input type="url" id="admin-fundo-url" placeholder="https://..." />
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <label for="admin-desc">Descrição / Recado da Loja</label>
+            <input type="text" id="admin-desc" placeholder="Ex.: Enviamos para todo o Brasil ou retirada no local." />
+          </div>
+        </div>
+
+        <div class="acoes">
+          <button class="btn btn-primario" onclick="salvarAdmin()">Salvar Alterações e Gerar Link</button>
+          <button class="btn btn-escuro" onclick="copiarLinkLoja()">Copiar Link da Loja</button>
+          <button class="btn btn-claro" onclick="irPara('vitrine')">Ver Vitrine</button>
+        </div>
+
+        <div class="link-box" id="link-gerado-box">Link da loja aparecerá aqui.</div>
+        <div class="status-msg" id="msg-admin"></div>
+      </div>
+
+      <div class="card-box">
+        <h2>Produtos da Loja</h2>
+        <div class="grade-form">
+          <div>
+            <label for="prod-nome">Nome do Produto</label>
+            <input type="text" id="prod-nome" placeholder="Ex.: Camiseta Básica" />
+          </div>
+          <div>
+            <label for="prod-preco">Preço (R$)</label>
+            <input type="number" id="prod-preco" step="0.01" min="0" placeholder="Ex.: 59.90" />
+          </div>
+          <div>
+            <label for="prod-foto">URL da Foto (opcional)</label>
+            <input type="url" id="prod-foto" placeholder="https://..." />
+          </div>
+          <div>
+            <label for="prod-desc">Descrição</label>
+            <input type="text" id="prod-desc" placeholder="Detalhes do produto" />
+          </div>
+        </div>
+        <div class="acoes">
+          <button class="btn btn-primario" onclick="adicionarProduto()">Adicionar Produto</button>
+        </div>
+        <div class="lista-itens" id="lista-produtos-admin"></div>
+      </div>
+    </section>
+
+    <!-- TELA 3: VITRINE DO CLIENTE -->
+    <section id="tela-vitrine" class="oculto">
+      <div class="vitrine-wrap">
+        <div class="vitrine-topo">
+          <h2 id="vitrine-titulo">Loja Virtual</h2>
+          <p id="vitrine-subtitulo">Bem-vindo à loja.</p>
+        </div>
+
+        <div class="vitrine-grid">
+          <div class="produtos-grid" id="vitrine-grade-produtos"></div>
+
+          <aside class="carrinho-box">
+            <h3 style="margin-bottom: 10px;">Carrinho</h3>
+            <div id="vitrine-carrinho-itens">Carrinho vazio.</div>
+            <div class="total-box">
+              <span>Total</span>
+              <span id="vitrine-total">R$ 0,00</span>
+            </div>
+
+            <div style="margin-top: 12px;">
+              <label for="cli-nome">Seu Nome</label>
+              <input type="text" id="cli-nome" placeholder="Nome do cliente" />
+            </div>
+            <div style="margin-top: 8px;">
+              <label for="cli-obs">Endereço / Pagamento / Observação</label>
+              <textarea id="cli-obs" rows="2" placeholder="Ex.: Pix, entrega em..."></textarea>
+            </div>
+
+            <div class="acoes">
+              <button class="btn btn-primario" style="width: 100%;" onclick="enviarPedido()">
+                Finalizar Pedido no WhatsApp
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Troque SEU-USUARIO pelo seu usuário do GitHub
+    const URL_BASE_GITHUB_PAGES = "https://SEU-USUARIO.github.io/loja-virtual/";
+    const STORAGE_KEY = "loja_virtual_app_v1";
+
+    const padrao = {
+      usuario: "",
+      senha: "",
+      nomeLoja: "Minha Loja Virtual",
+      slug: "minha-loja",
+      whatsapp: "",
+      cor: "#e11d48",
+      fundoTipo: "escuro",
+      fundoUrl: "",
+      descricao: "Confira nossos produtos e faça seu pedido.",
+      produtos: []
+    };
+
+    let loja = carregarDados();
+    let carrinho = [];
+
+    function carregarDados() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...structuredClone(padrao), ...JSON.parse(raw) } : structuredClone(padrao);
+      } catch {
+        return structuredClone(padrao);
+      }
+    }
+
+    function salvarDados() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(loja));
+    }
+
+    function slugificar(texto) {
+      return (texto || "minha-loja")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "minha-loja";
+    }
+
+    function moeda(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function aplicarVisual() {
+      document.documentElement.style.setProperty("--cor-principal", loja.cor || "#e11d48");
+
+      let fundo = "linear-gradient(135deg, #111827, #1f2937)";
+      if (loja.fundoTipo === "quente") {
+        fundo = "linear-gradient(135deg, #7c2d12, #be123c)";
+      } else if (loja.fundoTipo === "oceano") {
+        fundo = "linear-gradient(135deg, #0f172a, #0369a1)";
+      } else if (loja.fundoTipo === "imagem" && loja.fundoUrl.trim()) {
+        const cleanUrl = loja.fundoUrl.trim().replace(/"/g, "");
+        fundo = `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url("${cleanUrl}")`;
+      }
+
+      document.documentElement.style.setProperty("--fundo-loja", fundo);
+      document.title = loja.nomeLoja || "Loja Virtual";
+    }
+
+    function gerarUrlLoja() {
+      const base = window.location.protocol.startsWith("http")
+        ? window.location.href.split("?")[0].split("#")[0]
+        : URL_BASE_GITHUB_PAGES;
+      return `${base}?loja=${encodeURIComponent(loja.slug)}`;
+    }
+
+    function atualizarLinkBox() {
+      const url = gerarUrlLoja();
+      document.getElementById("link-gerado-box").innerHTML =
+        `<strong>Link da loja:</strong> <a href="${url}" target="_blank">${url}</a>`;
+    }
+
+    function preencherCampos() {
+      document.getElementById("conta-usuario").value = loja.usuario;
+      document.getElementById("conta-senha").value = loja.senha;
+      document.getElementById("conta-nome-loja").value = loja.nomeLoja;
+      document.getElementById("conta-slug").value = loja.slug;
+
+      document.getElementById("admin-nome-loja").value = loja.nomeLoja;
+      document.getElementById("admin-slug").value = loja.slug;
+      document.getElementById("admin-whatsapp").value = loja.whatsapp;
+      document.getElementById("admin-cor").value = loja.cor;
+      document.getElementById("admin-fundo-tipo").value = loja.fundoTipo;
+      document.getElementById("admin-fundo-url").value = loja.fundoUrl;
+      document.getElementById("admin-desc").value = loja.descricao;
+
+      atualizarLinkBox();
+      renderProdutosAdmin();
+      renderVitrine();
+      renderCarrinho();
+    }
+
+    function salvarContaEEntrar() {
+      loja.usuario = document.getElementById("conta-usuario").value.trim();
+      loja.senha = document.getElementById("conta-senha").value;
+      const nome = document.getElementById("conta-nome-loja").value.trim() || "Minha Loja Virtual";
+      const slugDigitado = document.getElementById("conta-slug").value.trim();
+      loja.nomeLoja = nome;
+      loja.slug = slugificar(slugDigitado || nome);
+
+      salvarDados();
+      preencherCampos();
+      aplicarVisual();
+      irPara("admin");
+    }
+
+    function entrarLojaSalva() {
+      const u = document.getElementById("conta-usuario").value.trim();
+      const s = document.getElementById("conta-senha").value;
+      const msg = document.getElementById("msg-conta");
+
+      if (loja.usuario && (u !== loja.usuario || s !== loja.senha)) {
+        msg.textContent = "Usuário ou senha não conferem com a loja salva neste aparelho.";
+        return;
+      }
+
+      preencherCampos();
+      aplicarVisual();
+      irPara("admin");
+    }
+
+    function salvarAdmin() {
+      loja.nomeLoja = document.getElementById("admin-nome-loja").value.trim() || "Minha Loja Virtual";
+      loja.slug = slugificar(document.getElementById("admin-slug").value.trim() || loja.nomeLoja);
+      loja.whatsapp = document.getElementById("admin-whatsapp").value.replace(/\D/g, "");
+      loja.cor = document.getElementById("admin-cor").value;
+      loja.fundoTipo = document.getElementById("admin-fundo-tipo").value;
+      loja.fundoUrl = document.getElementById("admin-fundo-url").value.trim();
+      loja.descricao = document.getElementById("admin-desc").value.trim() || "Confira nossos produtos.";
+
+      salvarDados();
+      preencherCampos();
+      aplicarVisual();
+
+      const msg = document.getElementById("msg-admin");
+      msg.textContent = "Loja salva e link atualizado!";
+      setTimeout(() => (msg.textContent = ""), 2500);
+    }
+
+    function copiarLinkLoja() {
+      const url = gerarUrlLoja();
+      navigator.clipboard?.writeText(url).catch(() => {});
+      alert("Link da loja:\n" + url);
+    }
+
+    function adicionarProduto() {
+      const nome = document.getElementById("prod-nome").value.trim();
+      const preco = parseFloat(document.getElementById("prod-preco").value);
+      const foto = document.getElementById("prod-foto").value.trim();
+      const desc = document.getElementById("prod-desc").value.trim();
+
+      if (!nome || isNaN(preco) || preco <= 0) {
+        alert("Preencha o nome e um preço válido.");
+        return;
+      }
+
+      loja.produtos.push({ id: Date.now(), nome, preco, foto, desc });
+      salvarDados();
+      renderProdutosAdmin();
+      renderVitrine();
+
+      document.getElementById("prod-nome").value = "";
+      document.getElementById("prod-preco").value = "";
+      document.getElementById("prod-foto").value = "";
+      document.getElementById("prod-desc").value = "";
+    }
+
+    function excluirProduto(id) {
+      loja.produtos = loja.produtos.filter((p) => p.id !== id);
+      carrinho = carrinho.filter((c) => c.id !== id);
+      salvarDados();
+      renderProdutosAdmin();
+      renderVitrine();
+      renderCarrinho();
+    }
+
+    function renderProdutosAdmin() {
+      const el = document.getElementById("lista-produtos-admin");
+      if (!loja.produtos.length) {
+        el.innerHTML = "<p>Nenhum produto cadastrado.</p>";
+        return;
+      }
+      el.innerHTML = loja.produtos
+        .map(
+          (p) => `
+          <div class="item-linha">
+            <div>
+              <strong>${esc(p.nome)}</strong> — ${moeda(p.preco)}
+              <div style="font-size:0.82rem;color:#6b7280;">${esc(p.desc || "")}</div>
+            </div>
+            <button class="btn btn-claro" onclick="excluirProduto(${p.id})">Excluir</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderVitrine() {
+      document.getElementById("vitrine-titulo").textContent = loja.nomeLoja;
+      document.getElementById("vitrine-subtitulo").textContent = loja.descricao;
+
+      const grade = document.getElementById("vitrine-grade-produtos");
+      if (!loja.produtos.length) {
+        grade.innerHTML = `<div class="card-produto"><div class="card-corpo"><h3>Nenhum produto ainda</h3><p>Cadastre itens na aba Admin da Loja.</p></div></div>`;
+        return;
+      }
+
+      grade.innerHTML = loja.produtos
+        .map((p) => {
+          const img = p.foto
+            ? `<img src="${esc(p.foto)}" alt="${esc(p.nome)}" onerror="this.style.display='none'" />`
+            : `<div style="height:110px;background:#e5e7eb;color:#374151;display:flex;align-items:center;justify-content:center;font-weight:700;">${esc(p.nome)}</div>`;
+
+          return `
+            <article class="card-produto">
+              ${img}
+              <div class="card-corpo">
+                <h3>${esc(p.nome)}</h3>
+                <p>${esc(p.desc || "")}</p>
+                <div class="preco">${moeda(p.preco)}</div>
+                <button class="btn btn-primario" style="width:100%;" onclick="addCarrinho(${p.id})">
+                  Adicionar ao Carrinho
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function addCarrinho(id) {
+      const prod = loja.produtos.find((p) => p.id === id);
+      if (!prod) return;
+      const item = carrinho.find((i) => i.id === id);
+      if (item) item.qtd += 1;
+      else carrinho.push({ ...prod, qtd: 1 });
+      renderCarrinho();
+    }
+
+    function mudarQtd(id, delta) {
+      const item = carrinho.find((i) => i.id === id);
+      if (!item) return;
+      item.qtd += delta;
+      if (item.qtd <= 0) carrinho = carrinho.filter((i) => i.id !== id);
+      renderCarrinho();
+    }
+
+    function renderCarrinho() {
+      const box = document.getElementById("vitrine-carrinho-itens");
+      const totalEl = document.getElementById("vitrine-total");
+
+      if (!carrinho.length) {
+        box.innerHTML = "Carrinho vazio.";
+        totalEl.textContent = moeda(0);
+        return;
+      }
+
+      let total = 0;
+      box.innerHTML = carrinho
+        .map((i) => {
+          const sub = i.preco * i.qtd;
+          total += sub;
+          return `
+            <div class="carrinho-item">
+              <div>
+                <strong>${esc(i.nome)}</strong><br/>
+                <small>${i.qtd}x ${moeda(i.preco)}</small>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-claro" style="padding:4px 8px;" onclick="mudarQtd(${i.id}, -1)">-</button>
+                <button class="btn btn-claro" style="padding:4px 8px;" onclick="mudarQtd(${i.id}, 1)">+</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      totalEl.textContent = moeda(total);
+    }
+
+    function enviarPedido() {
+      if (!carrinho.length) {
+        alert("Adicione algum produto ao carrinho.");
+        return;
+      }
+      const nome = document.getElementById("cli-nome").value.trim();
+      const obs = document.getElementById("cli-obs").value.trim();
+      let total = 0;
+
+      const itensTexto = carrinho
+        .map((i) => {
+          const sub = i.preco * i.qtd;
+          total += sub;
+          return `- ${i.qtd}x ${i.nome} (${moeda(sub)})`;
+        })
+        .join("\n");
+
+      const msg =
+        `*Pedido - ${loja.nomeLoja}*\n` +
+        (nome ? `Cliente: ${nome}\n` : "") +
+        `\n*Itens:*\n${itensTexto}\n` +
+        `\n*Total: ${moeda(total)}*` +
+        (obs ? `\n\n*Observações:* ${obs}` : "");
+
+      if (loja.whatsapp) {
+        const fone = loja.whatsapp.startsWith("55") ? loja.whatsapp : `55${loja.whatsapp}`;
+        window.open(`https://wa.me/${fone}?text=${encodeURIComponent(msg)}`, "_blank");
+      } else {
+        alert("Pedido pronto:\n\n" + msg);
+      }
+    }
+
+    function irPara(tela) {
+      ["conta", "admin", "vitrine"].forEach((t) => {
+        document.getElementById(`tela-${t}`).classList.toggle("oculto", t !== tela);
+        document.getElementById(`aba-${t}`).classList.toggle("ativa", t === tela);
+      });
+    }
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Se abrir o link com ?loja=..., já vai direto para a vitrine
+    const params = new URLSearchParams(window.location.search);
+    const slugUrl = params.get("loja");
+
+    aplicarVisual();
+    preencherCampos();
+    if (slugUrl) {
+      irPara("vitrine");
+    }
+  </script>
+</body>
+</html>
